@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test - Is Browser Working?</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .test {
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border-left: 4px solid #28a745;
+            background: #e6f9ea;
+        }
+        .success {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .info {
+            background: #e7f3ff;
+            border-left-color: #2196F3;
+            color: #1976D2;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background: #5568d3;
+        }
+        .error {
+            background: #ffe6e6;
+            border-left-color: #dc3545;
+            color: #dc3545;
+        }
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Browser Test</h1>
+        <p>If you can see this page, your browser is working!</p>
+        
+        <div class="test">
+            <span class="success">✓</span> HTML is working
+        </div>
+        
+        <div class="test">
+            <span class="success">✓</span> CSS is working
+        </div>
+        
+        <div class="test" id="js-test">
+            <span class="success">✓</span> JavaScript is working
+        </div>
+        
+        <div class="test info">
+            <strong>Next Step:</strong> Try opening http://localhost:3000
+        </div>
+        
+        <h2>Test Frontend Connection</h2>
+        <button onclick="testFrontend()">Test http://localhost:3000</button>
+        <button onclick="testLogin()">Test Login Page</button>
+        <button onclick="window.location.href='demo.html'">Open Demo</button>
+        
+        <div id="result"></div>
+        
+        <h2>What to Do</h2>
+        <ol>
+            <li>Make sure you ran: <code>start.bat</code></li>
+            <li>Wait for "Ready" message in terminal</li>
+            <li>Click "Test http://localhost:3000" button above</li>
+            <li>If test fails, use "Open Demo" button</li>
+        </ol>
+        
+        <h2>Common Issues</h2>
+        <ul>
+            <li><strong>White screen on localhost:3000</strong> - Server not started or still loading</li>
+            <li><strong>404 error</strong> - Wrong URL or server not ready</li>
+            <li><strong>Connection refused</strong> - Server not running</li>
+        </ul>
+        
+        <div class="test info">
+            <strong>Quick Fix:</strong> If nothing works, just use demo.html to show the UI!
+        </div>
+    </div>
+    
+    <script>
+        // Test JavaScript
+        document.getElementById('js-test').innerHTML = '<span class="success">✓</span> JavaScript is working';
+        
+        function testFrontend() {
+            const result = document.getElementById('result');
+            result.style.display = 'block';
+            result.className = 'test info';
+            result.innerHTML = '⏳ Testing http://localhost:3000...';
+            
+            fetch('http://localhost:3000')
+                .then(response => {
+                    if (response.ok) {
+                        result.className = 'test';
+                        result.innerHTML = '<span class="success">✓</span> Frontend is running! <a href="http://localhost:3000" target="_blank">Open it</a>';
+                    } else {
+                        result.className = 'test error';
+                        result.innerHTML = '⚠️ Frontend returned error: ' + response.status;
+                    }
+                })
+                .catch(error => {
+                    result.className = 'test error';
+                    result.innerHTML = '❌ Frontend is not running. Start it with: start.bat';
+                });
+        }
+        
+        function testLogin() {
+            const result = document.getElementById('result');
+            result.style.display = 'block';
+            result.className = 'test info';
+            result.innerHTML = '⏳ Testing login page...';
+            
+            fetch('http://localhost:3000/login')
+                .then(response => {
+                    if (response.ok) {
+                        result.className = 'test';
+                        result.innerHTML = '<span class="success">✓</span> Login page is working! <a href="http://localhost:3000/login" target="_blank">Open it</a>';
+                    } else {
+                        result.className = 'test error';
+                        result.innerHTML = '⚠️ Login page returned error: ' + response.status;
+                    }
+                })
+                .catch(error => {
+                    result.className = 'test error';
+                    result.innerHTML = '❌ Cannot reach login page. Make sure server is running.';
+                });
+        }
+    </script>
+</body>
+</html>

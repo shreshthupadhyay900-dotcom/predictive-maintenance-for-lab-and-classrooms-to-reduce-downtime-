@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Backend Status Check</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .service {
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #ccc;
+            background: #f8f9fa;
+        }
+
+        .service h3 {
+            color: #333;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .service p {
+            color: #666;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        .service code {
+            background: #e9ecef;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 13px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-checking {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-online {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-offline {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .test-button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            margin-top: 10px;
+            transition: background 0.2s;
+        }
+
+        .test-button:hover {
+            background: #5568d3;
+        }
+
+        .test-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .notice {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .notice h3 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+
+        .notice p {
+            color: #856404;
+            line-height: 1.6;
+        }
+
+        .notice a {
+            color: #0056b3;
+            font-weight: 600;
+        }
+
+        .instructions {
+            background: #e7f3ff;
+            border: 2px solid #2196F3;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .instructions h3 {
+            color: #0d47a1;
+            margin-bottom: 15px;
+        }
+
+        .instructions ol {
+            margin-left: 20px;
+            color: #0d47a1;
+        }
+
+        .instructions li {
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+
+        .instructions code {
+            background: white;
+            padding: 10px;
+            display: block;
+            margin: 10px 0;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .response {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .response pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>🔧 Backend Status Check</h1>
+            <p class="subtitle">Test if backend services are running</p>
+
+            <div class="notice">
+                <h3>⚠️ Backend Requires Docker</h3>
+                <p>
+                    The backend services need Docker to run because they require:
+                    <br>• PostgreSQL database (stores all data)
+                    <br>• Redis cache (sessions & real-time)
+                    <br>• MinIO storage (file uploads)
+                    <br><br>
+                    <strong>Install Docker:</strong> <a href="https://www.docker.com/products/docker-desktop/" target="_blank">Download Docker Desktop</a>
+                </p>
+            </div>
+
+            <div class="service">
+                <h3>
+                    <span id="api-status" class="status status-checking">Checking...</span>
+                    API Service
+                </h3>
+                <p>URL: <code>http://localhost:3000/health</code></p>
+                <p>Status: <span id="api-message">Testing connection...</span></p>
+                <button class="test-button" onclick="testAPI()">Test API</button>
+                <div id="api-response" class="response" style="display: none;"></div>
+            </div>
+
+            <div class="service">
+                <h3>
+                    <span id="ml-status" class="status status-checking">Checking...</span>
+                    ML Service
+                </h3>
+                <p>URL: <code>http://localhost:8000/health</code></p>
+                <p>Status: <span id="ml-message">Testing connection...</span></p>
+                <button class="test-button" onclick="testML()">Test ML Service</button>
+                <div id="ml-response" class="response" style="display: none;"></div>
+            </div>
+
+            <div class="service">
+                <h3>
+                    <span id="ws-status" class="status status-checking">Checking...</span>
+                    WebSocket Service
+                </h3>
+                <p>URL: <code>http://localhost:3001/health</code></p>
+                <p>Status: <span id="ws-message">Testing connection...</span></p>
+                <button class="test-button" onclick="testWS()">Test WebSocket</button>
+                <div id="ws-response" class="response" style="display: none;"></div>
+            </div>
+
+            <div class="service">
+                <h3>
+                    <span id="frontend-status" class="status status-checking">Checking...</span>
+                    Frontend
+                </h3>
+                <p>URL: <code>http://localhost:3000</code></p>
+                <p>Status: <span id="frontend-message">Testing connection...</span></p>
+                <button class="test-button" onclick="testFrontend()">Test Frontend</button>
+                <div id="frontend-response" class="response" style="display: none;"></div>
+            </div>
+        </div>
+
+        <div class="instructions">
+            <h3>📋 How to Start Backend Services</h3>
+            <ol>
+                <li>
+                    <strong>Install Docker Desktop</strong>
+                    <br>Download from: <a href="https://www.docker.com/products/docker-desktop/" target="_blank">https://www.docker.com/products/docker-desktop/</a>
+                    <br>Install and start Docker Desktop (wait for "Docker Desktop is running")
+                </li>
+                <li>
+                    <strong>Start Infrastructure</strong>
+                    <code>npm run docker:up</code>
+                    This starts PostgreSQL, Redis, and MinIO
+                </li>
+                <li>
+                    <strong>Setup Database</strong>
+                    <code>npm run migrate</code>
+                    This creates all tables and default admin user
+                </li>
+                <li>
+                    <strong>Start Services</strong>
+                    <code>npm run dev</code>
+                    This starts API, ML, WebSocket, and Frontend
+                </li>
+                <li>
+                    <strong>Test Again</strong>
+                    <br>Refresh this page and click the test buttons above
+                    <br>All services should show "Online" status
+                </li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        // Auto-test on page load
+        window.onload = function() {
+            setTimeout(() => {
+                testAPI();
+                testML();
+                testWS();
+                testFrontend();
+            }, 500);
+        };
+
+        async function testAPI() {
+            const statusEl = document.getElementById('api-status');
+            const messageEl = document.getElementById('api-message');
+            const responseEl = document.getElementById('api-response');
+            
+            statusEl.className = 'status status-checking';
+            statusEl.textContent = 'Checking...';
+            messageEl.textContent = 'Testing connection...';
+            
+            try {
+                const response = await fetch('http://localhost:3000/health', {
+                    method: 'GET',
+                    mode: 'cors',
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    statusEl.className = 'status status-online';
+                    statusEl.textContent = 'Online';
+                    messageEl.textContent = '✅ API is running!';
+                    responseEl.style.display = 'block';
+                    responseEl.innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+                } else {
+                    throw new Error('HTTP ' + response.status);
+                }
+            } catch (error) {
+                statusEl.className = 'status status-offline';
+                statusEl.textContent = 'Offline';
+                messageEl.textContent = '❌ API is not running. Start with: npm run dev';
+                responseEl.style.display = 'block';
+                responseEl.innerHTML = '<pre>Error: ' + error.message + '\n\nThe API service is not running.\nMake sure Docker is installed and run:\n  npm run docker:up\n  npm run migrate\n  npm run dev</pre>';
+            }
+        }
+
+        async function testML() {
+            const statusEl = document.getElementById('ml-status');
+            const messageEl = document.getElementById('ml-message');
+            const responseEl = document.getElementById('ml-response');
+            
+            statusEl.className = 'status status-checking';
+            statusEl.textContent = 'Checking...';
+            messageEl.textContent = 'Testing connection...';
+            
+            try {
+                const response = await fetch('http://localhost:8000/health', {
+                    method: 'GET',
+                    mode: 'cors',
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    statusEl.className = 'status status-online';
+                    statusEl.textContent = 'Online';
+                    messageEl.textContent = '✅ ML Service is running!';
+                    responseEl.style.display = 'block';
+                    responseEl.innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+                } else {
+                    throw new Error('HTTP ' + response.status);
+                }
+            } catch (error) {
+                statusEl.className = 'status status-offline';
+                statusEl.textContent = 'Offline';
+                messageEl.textContent = '❌ ML Service is not running. Start with: npm run dev';
+                responseEl.style.display = 'block';
+                responseEl.innerHTML = '<pre>Error: ' + error.message + '\n\nThe ML service is not running.\nMake sure to run: npm run dev</pre>';
+            }
+        }
+
+        async function testWS() {
+            const statusEl = document.getElementById('ws-status');
+            const messageEl = document.getElementById('ws-message');
+            const responseEl = document.getElementById('ws-response');
+            
+            statusEl.className = 'status status-checking';
+            statusEl.textContent = 'Checking...';
+            messageEl.textContent = 'Testing connection...';
+            
+            try {
+                const response = await fetch('http://localhost:3001/health', {
+                    method: 'GET',
+                    mode: 'cors',
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    statusEl.className = 'status status-online';
+                    statusEl.textContent = 'Online';
+                    messageEl.textContent = '✅ WebSocket Service is running!';
+                    responseEl.style.display = 'block';
+                    responseEl.innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+                } else {
+                    throw new Error('HTTP ' + response.status);
+                }
+            } catch (error) {
+                statusEl.className = 'status status-offline';
+                statusEl.textContent = 'Offline';
+                messageEl.textContent = '❌ WebSocket Service is not running. Start with: npm run dev';
+                responseEl.style.display = 'block';
+                responseEl.innerHTML = '<pre>Error: ' + error.message + '\n\nThe WebSocket service is not running.\nMake sure to run: npm run dev</pre>';
+            }
+        }
+
+        async function testFrontend() {
+            const statusEl = document.getElementById('frontend-status');
+            const messageEl = document.getElementById('frontend-message');
+            const responseEl = document.getElementById('frontend-response');
+            
+            statusEl.className = 'status status-checking';
+            statusEl.textContent = 'Checking...';
+            messageEl.textContent = 'Testing connection...';
+            
+            try {
+                const response = await fetch('http://localhost:3000/', {
+                    method: 'GET',
+                    mode: 'cors',
+                });
+                
+                if (response.ok) {
+                    statusEl.className = 'status status-online';
+                    statusEl.textContent = 'Online';
+                    messageEl.textContent = '✅ Frontend is running! Open: http://localhost:3000';
+                    responseEl.style.display = 'block';
+                    responseEl.innerHTML = '<pre>Frontend is accessible.\nOpen in browser: http://localhost:3000\n\nLogin credentials:\nEmail: admin@predictivemaintenance.com\nPassword: admin123</pre>';
+                } else {
+                    throw new Error('HTTP ' + response.status);
+                }
+            } catch (error) {
+                statusEl.className = 'status status-offline';
+                statusEl.textContent = 'Offline';
+                messageEl.textContent = '❌ Frontend is not running. Start with: npm run dev';
+                responseEl.style.display = 'block';
+                responseEl.innerHTML = '<pre>Error: ' + error.message + '\n\nThe frontend is not running.\nMake sure to run: npm run dev</pre>';
+            }
+        }
+    </script>
+</body>
+</html>

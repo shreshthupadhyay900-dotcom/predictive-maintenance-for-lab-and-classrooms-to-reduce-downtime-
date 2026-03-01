@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predictive Maintenance System - Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card .icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .label {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .stat-card .value {
+            color: #333;
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .card h2 {
+            color: #333;
+            font-size: 20px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .item {
+            padding: 15px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .item h3 {
+            color: #333;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .item p {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-right: 5px;
+        }
+
+        .badge-critical { background: #fee; color: #c00; }
+        .badge-high { background: #fff3cd; color: #856404; }
+        .badge-medium { background: #d1ecf1; color: #0c5460; }
+        .badge-low { background: #d4edda; color: #155724; }
+        .badge-active { background: #d4edda; color: #155724; }
+        .badge-pending { background: #fff3cd; color: #856404; }
+        .badge-in-progress { background: #d1ecf1; color: #0c5460; }
+        .badge-completed { background: #d4edda; color: #155724; }
+
+        .notice {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .notice h3 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+
+        .notice p {
+            color: #856404;
+            line-height: 1.6;
+        }
+
+        .notice a {
+            color: #0056b3;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .notice a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="notice">
+            <h3>⚠️ Demo Mode - Backend Not Running</h3>
+            <p>
+                This is a demo showing the UI with mock data. To get full functionality with real data:
+                <br><br>
+                <strong>1. Install Docker Desktop:</strong> <a href="https://www.docker.com/products/docker-desktop/" target="_blank">Download Here</a>
+                <br>
+                <strong>2. Run these commands:</strong>
+                <br>
+                <code style="background: white; padding: 10px; display: block; margin: 10px 0; border-radius: 5px;">
+                    npm run docker:up<br>
+                    npm run migrate<br>
+                    npm run dev
+                </code>
+                <strong>3. Open:</strong> <a href="http://localhost:3000">http://localhost:3000</a>
+            </p>
+        </div>
+
+        <div class="header">
+            <h1>🔧 Predictive Maintenance System</h1>
+            <p>AI-powered equipment monitoring and failure prediction</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="icon">📊</div>
+                <div class="label">Total Equipment</div>
+                <div class="value">5</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon">✅</div>
+                <div class="label">Active Equipment</div>
+                <div class="value">4</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon">🚨</div>
+                <div class="label">Critical Alerts</div>
+                <div class="value">1</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon">⚠️</div>
+                <div class="label">High Risk</div>
+                <div class="value">2</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon">📅</div>
+                <div class="label">Overdue Tasks</div>
+                <div class="value">0</div>
+            </div>
+        </div>
+
+        <div class="content-grid">
+            <div class="card">
+                <h2>🖥️ Equipment</h2>
+                <div class="item">
+                    <h3>Lab PC 1</h3>
+                    <p>Computer • Computer Lab A</p>
+                    <span class="badge badge-active">Active</span>
+                </div>
+                <div class="item">
+                    <h3>Projector 1</h3>
+                    <p>Projector • Classroom 101</p>
+                    <span class="badge badge-active">Active</span>
+                </div>
+                <div class="item">
+                    <h3>AC Unit 1</h3>
+                    <p>AC • Computer Lab A</p>
+                    <span class="badge badge-pending">Maintenance</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>🔮 Predictions</h2>
+                <div class="item">
+                    <h3>Lab PC 1</h3>
+                    <p>Failure Probability: 85%</p>
+                    <p>Mode: Overheating</p>
+                    <span class="badge badge-critical">Critical</span>
+                </div>
+                <div class="item">
+                    <h3>AC Unit 1</h3>
+                    <p>Failure Probability: 72%</p>
+                    <p>Mode: Mechanical Wear</p>
+                    <span class="badge badge-high">High</span>
+                </div>
+                <div class="item">
+                    <h3>Projector 1</h3>
+                    <p>Failure Probability: 45%</p>
+                    <p>Mode: Lamp Degradation</p>
+                    <span class="badge badge-medium">Medium</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>🔔 Alerts</h2>
+                <div class="item">
+                    <h3>Critical Temperature Alert</h3>
+                    <p>Lab PC 1 CPU temperature exceeds 85°C</p>
+                    <span class="badge badge-critical">Critical</span>
+                </div>
+                <div class="item">
+                    <h3>High Vibration Detected</h3>
+                    <p>AC Unit 1 showing abnormal vibration</p>
+                    <span class="badge badge-high">High</span>
+                </div>
+                <div class="item">
+                    <h3>Lamp Hours Warning</h3>
+                    <p>Projector 1 lamp approaching end of life</p>
+                    <span class="badge badge-medium">Medium</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>✓ Maintenance Tasks</h2>
+                <div class="item">
+                    <h3>Clean cooling system</h3>
+                    <p>Lab PC 1 • Due in 2 days</p>
+                    <span class="badge badge-critical">Critical</span>
+                    <span class="badge badge-pending">Pending</span>
+                </div>
+                <div class="item">
+                    <h3>Inspect AC compressor</h3>
+                    <p>AC Unit 1 • Due in 7 days</p>
+                    <span class="badge badge-high">High</span>
+                    <span class="badge badge-in-progress">In Progress</span>
+                </div>
+                <div class="item">
+                    <h3>Replace projector lamp</h3>
+                    <p>Projector 1 • Due in 14 days</p>
+                    <span class="badge badge-medium">Medium</span>
+                    <span class="badge badge-pending">Pending</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
